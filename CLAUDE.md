@@ -127,7 +127,7 @@ Track progress here. Mark each step as the student approves it.
 | 4 | In-Memory Similarity Cache | ✅ DONE | backend/cache.py |
 | 5 | FastAPI Backend (all endpoints) | ✅ DONE | backend/main.py |
 | 6 | pytest Test Suite | ✅ DONE | backend/tests/ |
-| 7 | Next.js Project Setup | ⬜ TODO | frontend/ scaffold |
+| 7 | Next.js Project Setup | ✅ DONE | frontend/ scaffold |
 | 8 | API Client + TypeScript Types | ⬜ TODO | frontend/src/lib/api.ts, types.ts |
 | 9 | Skill Cards Grid UI | ⬜ TODO | frontend/src/components/SkillCard.tsx, SkillGrid.tsx |
 | 10 | Skill Detail Panel | ⬜ TODO | frontend/src/components/SkillDetail.tsx |
