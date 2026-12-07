@@ -1,0 +1,7 @@
+/* Global styles: only the three Tailwind layers. All component styling is done
+   with Tailwind utility classes, so nothing else belongs here.
+   WHY: The scaffold's default CSS forced a dark gradient background via CSS
+   variables; removing it means what you see is exactly what our classes say. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
