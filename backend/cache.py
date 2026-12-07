@@ -16,8 +16,17 @@
 # instantiating a new object).
 
 from dataclasses import dataclass
+from typing import Generic, TypeVar
 
 from rag import embed
+
+# WHY generic over the cached value type: the cache's job is "similar query ->
+# previously computed value", and it shouldn't care what that value is. /chat
+# stores the response text AND the source skill IDs together, so a cache hit
+# can return exactly what a miss would have.
+# ALTERNATIVE: keep it str-only and serialize to JSON at the call site — works,
+# but pushes parsing/typing burden onto every caller and loses type checking.
+T = TypeVar("T")
 
 # WHY 0.92: matches the threshold documented in CLAUDE.md's architecture
 # diagram. Measured behaviour against a cached "what should I learn for
@@ -50,9 +59,9 @@ DEFAULT_SIMILARITY_THRESHOLD = 0.92
 
 
 @dataclass
-class _CacheEntry:
+class _CacheEntry(Generic[T]):
     query_embedding: list[float]
-    response: str
+    response: T
 
 
 def _cosine_similarity(a: list[float], b: list[float]) -> float:
@@ -71,7 +80,7 @@ def _cosine_similarity(a: list[float], b: list[float]) -> float:
     return dot / (norm_a * norm_b)
 
 
-class SimilarityCache:
+class SimilarityCache(Generic[T]):
     """In-memory cache of (query embedding -> response) pairs.
 
     WHY linear scan over all entries on every get(): simple, no extra index
@@ -84,9 +93,9 @@ class SimilarityCache:
 
     def __init__(self, threshold: float = DEFAULT_SIMILARITY_THRESHOLD) -> None:
         self._threshold = threshold
-        self._entries: list[_CacheEntry] = []
+        self._entries: list[_CacheEntry[T]] = []
 
-    def get(self, query: str) -> str | None:
+    def get(self, query: str) -> T | None:
         """Return a cached response if a similar-enough query was seen before,
         else None.
         """
@@ -104,6 +113,6 @@ class SimilarityCache:
             return best_entry.response
         return None
 
-    def set(self, query: str, response: str) -> None:
+    def set(self, query: str, response: T) -> None:
         """Cache a response against the embedding of its query."""
         self._entries.append(_CacheEntry(query_embedding=embed(query), response=response))

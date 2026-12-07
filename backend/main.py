@@ -6,6 +6,7 @@
 
 import os
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -38,8 +39,6 @@ app.add_middleware(
 )
 
 _groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
-_chat_cache = SimilarityCache()
-
 _GROQ_MODEL = "llama-3.3-70b-versatile"
 
 _SKILLS_BY_ID: dict[str, Skill] = {skill["id"]: skill for skill in SKILLS}
@@ -53,7 +52,12 @@ _SYSTEM_PROMPT = (
 
 
 class ChatMessage(BaseModel):
-    role: str
+    # WHY Literal instead of str: history comes from the client, so an open
+    # str let anyone send {"role": "system", ...} and inject instructions that
+    # override _SYSTEM_PROMPT. Pydantic now rejects that with a 422.
+    # ALTERNATIVE: filter out system messages silently in /chat — hides the
+    # misuse instead of surfacing it, and every new caller must remember it.
+    role: Literal["user", "assistant"]
     content: str
 
 
@@ -71,6 +75,13 @@ class ChatResponse(BaseModel):
 class SearchRequest(BaseModel):
     query: str
     top_k: int = 4
+
+
+# WHY cache the whole ChatResponse instead of just the text: a cache hit used
+# to return sources=[], so the same question showed sources the first time and
+# none the second. Storing the full response makes hits indistinguishable
+# from misses except for the `cached` flag.
+_chat_cache: SimilarityCache[ChatResponse] = SimilarityCache()
 
 
 def _build_context(skills: list[Skill]) -> str:
@@ -116,7 +127,8 @@ def search_skills(request: SearchRequest) -> list[Skill]:
 def chat(request: ChatRequest) -> ChatResponse:
     cached_response = _chat_cache.get(request.message)
     if cached_response is not None:
-        return ChatResponse(response=cached_response, sources=[], cached=True)
+        # model_copy so we never mutate the stored entry's `cached` flag.
+        return cached_response.model_copy(update={"cached": True})
 
     retrieved = search(request.message, top_k=4)
     context = _build_context(retrieved)
@@ -131,10 +143,10 @@ def chat(request: ChatRequest) -> ChatResponse:
     )
     response_text = completion.choices[0].message.content
 
-    _chat_cache.set(request.message, response_text)
-
-    return ChatResponse(
+    chat_response = ChatResponse(
         response=response_text,
         sources=[skill["id"] for skill in retrieved],
         cached=False,
     )
+    _chat_cache.set(request.message, chat_response)
+    return chat_response
