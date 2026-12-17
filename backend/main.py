@@ -125,10 +125,21 @@ def search_skills(request: SearchRequest) -> list[Skill]:
 
 @app.post("/chat")
 def chat(request: ChatRequest) -> ChatResponse:
-    cached_response = _chat_cache.get(request.message)
-    if cached_response is not None:
-        # model_copy so we never mutate the stored entry's `cached` flag.
-        return cached_response.model_copy(update={"cached": True})
+    # WHY only cache standalone questions: the cache key is the message text
+    # alone, but a follow-up like "what should I learn after that?" means
+    # something different in every conversation. Serving another user's
+    # cached answer to it would be wrong. First questions are self-contained
+    # AND are the ones that repeat across users, so they keep the benefit.
+    # ALTERNATIVE: key the cache on message + history. Correct, but two
+    # conversations almost never share identical history, so it would
+    # practically never hit; it would just cost memory.
+    use_cache = not request.history
+
+    if use_cache:
+        cached_response = _chat_cache.get(request.message)
+        if cached_response is not None:
+            # model_copy so we never mutate the stored entry's `cached` flag.
+            return cached_response.model_copy(update={"cached": True})
 
     retrieved = search(request.message, top_k=4)
     context = _build_context(retrieved)
@@ -148,5 +159,6 @@ def chat(request: ChatRequest) -> ChatResponse:
         sources=[skill["id"] for skill in retrieved],
         cached=False,
     )
-    _chat_cache.set(request.message, chat_response)
+    if use_cache:
+        _chat_cache.set(request.message, chat_response)
     return chat_response

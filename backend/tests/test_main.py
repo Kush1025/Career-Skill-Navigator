@@ -89,6 +89,42 @@ def test_chat_cache_hit_returns_same_sources(client, monkeypatch):
     assert len(second["sources"]) > 0
 
 
+_FOLLOW_UP_HISTORY = [
+    {"role": "user", "content": "I know Python."},
+    {"role": "assistant", "content": "Great, consider FastAPI next."},
+]
+
+
+def test_chat_follow_up_does_not_read_cache(client, monkeypatch):
+    """A follow-up must not receive an answer cached for a standalone question.
+
+    Regression: the cache key ignores history, so "what should I learn after
+    that?" in one conversation was served another conversation's answer.
+    """
+    mock_create = _mock_groq_reply(monkeypatch, "Learn Python and FastAPI.")
+    message = "what should I learn for backend jobs?"
+
+    client.post("/chat", json={"message": message})
+    follow_up = client.post(
+        "/chat", json={"message": message, "history": _FOLLOW_UP_HISTORY}
+    ).json()
+
+    assert follow_up["cached"] is False
+    assert mock_create.call_count == 2
+
+
+def test_chat_follow_up_does_not_write_cache(client, monkeypatch):
+    """An answer to a follow-up must not be cached for later standalone use."""
+    mock_create = _mock_groq_reply(monkeypatch, "Docker would be next.")
+    message = "what should I learn after that?"
+
+    client.post("/chat", json={"message": message, "history": _FOLLOW_UP_HISTORY})
+    standalone = client.post("/chat", json={"message": message}).json()
+
+    assert standalone["cached"] is False
+    assert mock_create.call_count == 2
+
+
 def test_chat_rejects_system_role_in_history(client, monkeypatch):
     """Clients must not be able to inject a system message via history.
 
