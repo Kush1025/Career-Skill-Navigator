@@ -9,6 +9,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { Chat } from "@/components/Chat";
 import { SkillDetail } from "@/components/SkillDetail";
 import { SkillGrid } from "@/components/SkillGrid";
 import { ApiError, getSkills } from "@/lib/api";
@@ -101,7 +102,11 @@ export function SkillExplorer() {
   }
 
   return (
-    <>
+    // WHY the chat lives here for now: this component already owns the
+    // skill lookup and the selected-skill state, so a source chip can open
+    // the detail panel with no extra plumbing. Step 12 decides final layout.
+    <div className="flex flex-col gap-10">
+      <Chat skillsById={skillsById} onSelectSkill={setSelectedSkill} />
       <SkillGrid
         skills={state.skills}
         onSelectSkill={setSelectedSkill}
@@ -113,6 +118,6 @@ export function SkillExplorer() {
         onSelectSkill={setSelectedSkill}
         onClose={() => setSelectedSkill(null)}
       />
-    </>
+    </div>
   );
 }
