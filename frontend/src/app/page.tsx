@@ -1,18 +1,27 @@
-// Home page placeholder (route: "/"). Confirms the scaffold renders and that
-// Tailwind classes are applied. Replaced with the real skill grid + chat UI in
-// Step 12 (Pages & Routing).
+// Home page (route: "/"). For now it renders the skill grid so Step 9 can be
+// seen in the browser. Step 12 (Pages & Routing) builds the final layout
+// with the detail panel and chat.
+
+import { SkillGrid } from "@/components/SkillGrid";
 
 export default function HomePage() {
-  // WHY: This is a Server Component (the App Router default — no "use client").
-  // It ships zero JavaScript to the browser because it has no interactivity.
-  // ALTERNATIVE: marking it "use client" — unnecessary until we add state.
+  // WHY this page stays a Server Component even though SkillGrid is a client
+  // component: Server Components may render client components. Only
+  // SkillGrid's code ships to the browser; this static header doesn't.
+  // ALTERNATIVE: "use client" on the whole page. It works, but sends
+  // JavaScript for markup that never changes.
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8">
-      <h1 className="text-4xl font-bold tracking-tight">Career Skill Navigator</h1>
-      <p className="max-w-md text-center text-gray-600">
-        RAG-powered guidance for your software engineering learning path.
-      </p>
-      <p className="text-sm text-gray-400">Frontend scaffold ready — Step 7 ✓</p>
+    <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 sm:px-8">
+      <header className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+          Career Skill Navigator
+        </h1>
+        <p className="mt-2 max-w-2xl text-gray-600">
+          Explore software engineering skills, what they lead to, and how long
+          they take to learn.
+        </p>
+      </header>
+      <SkillGrid />
     </main>
   );
 }
