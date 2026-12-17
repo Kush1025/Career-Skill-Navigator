@@ -1,13 +1,12 @@
-// Home page (route: "/"). For now it renders the skill grid so Step 9 can be
-// seen in the browser. Step 12 (Pages & Routing) builds the final layout
-// with the detail panel and chat.
+// Home page (route: "/"). For now it renders the skill explorer (grid +
+// detail panel). Step 12 (Pages & Routing) builds the final layout with chat.
 
-import { SkillGrid } from "@/components/SkillGrid";
+import { SkillExplorer } from "@/components/SkillExplorer";
 
 export default function HomePage() {
-  // WHY this page stays a Server Component even though SkillGrid is a client
+  // WHY this page stays a Server Component even though SkillExplorer is a client
   // component: Server Components may render client components. Only
-  // SkillGrid's code ships to the browser; this static header doesn't.
+  // SkillExplorer's code ships to the browser; this static header doesn't.
   // ALTERNATIVE: "use client" on the whole page. It works, but sends
   // JavaScript for markup that never changes.
   return (
@@ -21,7 +20,7 @@ export default function HomePage() {
           they take to learn.
         </p>
       </header>
-      <SkillGrid />
+      <SkillExplorer />
     </main>
   );
 }

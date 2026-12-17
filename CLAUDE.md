@@ -130,7 +130,7 @@ Track progress here. Mark each step as the student approves it.
 | 7 | Next.js Project Setup | ✅ DONE | frontend/ scaffold |
 | 8 | API Client + TypeScript Types | ✅ DONE | frontend/src/lib/api.ts, types.ts |
 | 9 | Skill Cards Grid UI | ✅ DONE | frontend/src/components/SkillCard.tsx, SkillGrid.tsx |
-| 10 | Skill Detail Panel | ⬜ TODO | frontend/src/components/SkillDetail.tsx |
+| 10 | Skill Detail Panel | ✅ DONE | frontend/src/components/SkillDetail.tsx |
 | 11 | Chat Interface | ⬜ TODO | frontend/src/components/Chat.tsx |
 | 12 | Pages & Routing | ⬜ TODO | frontend/src/app/ pages |
 | 13 | Backend Deployment (Render) | ⬜ TODO | render.yaml, Procfile |
