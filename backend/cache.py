@@ -71,7 +71,7 @@ def _cosine_similarity(a: list[float], b: list[float]) -> float:
     to this module for three lines of arithmetic on ~384-dim vectors — plain
     Python floats are plenty fast at this scale (cache sizes in the dozens).
     ALTERNATIVE: numpy.dot / norm — faster at large scale, but numpy is
-    already a transitive dependency via sentence-transformers/torch, so this
+    already a transitive dependency via chromadb, so this
     is a style choice, not a real cost tradeoff.
     """
     dot = sum(x * y for x, y in zip(a, b))

@@ -1,0 +1,5 @@
+# Local development: everything in production plus the test tools.
+# WHY separate: production doesn't run tests, so it shouldn't install them.
+-r requirements.txt
+pytest==9.1.1
+httpx==0.28.1  # required by FastAPI's TestClient

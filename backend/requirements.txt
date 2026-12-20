@@ -1,7 +1,16 @@
-fastapi
-uvicorn[standard]
-chromadb
-sentence-transformers
-groq
-python-dotenv
-pytest
+# Production dependencies, installed by Render (see render.yaml).
+# WHY pinned: an unpinned deploy installs whatever was released that day, so
+# the same commit could work today and break tomorrow.
+fastapi==0.142.2
+uvicorn[standard]==0.54.0
+chromadb==1.5.9
+groq==1.7.0
+python-dotenv==1.2.4
+
+# The libraries that run the embedding model. chromadb installs them anyway,
+# but accepts any version, so we pin the ones we tested.
+# WHY it matters: a fresh install picked tokenizers 1.0.0, which removed a
+# method chromadb 1.5.9 calls, and the backend crashed on startup.
+numpy==2.5.3
+onnxruntime==1.30.0
+tokenizers==0.23.2

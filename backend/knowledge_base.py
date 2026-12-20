@@ -544,7 +544,7 @@ _AI_ML_INFRA: list[Skill] = [
         "prerequisites": ["nlp"],
         "leads_to": ["vector-databases", "rag-systems"],
         "use_cases": ["Semantic search", "Recommendation systems", "Clustering/deduplication of text"],
-        "resources": ["sentence-transformers official docs (free, this project uses it)"],
+        "resources": ["sentence-transformers official docs (free; this project uses its all-MiniLM-L6-v2 model)"],
         "job_relevance": "A core building block in essentially every modern search or RAG job posting.",
     },
     {

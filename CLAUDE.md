@@ -101,9 +101,9 @@ engineering learning paths, grounded strictly in a curated knowledge base of 50+
 | Layer | Technology | Why |
 |---|---|---|
 | Backend framework | FastAPI (Python) | Async, auto-docs, industry standard for ML backends |
-| Embeddings | sentence-transformers all-MiniLM-L6-v2 | Free, runs locally, great quality for semantic search |
+| Embeddings | all-MiniLM-L6-v2 on ONNX Runtime (via ChromaDB) | Free, runs locally. Same model as sentence-transformers without PyTorch, which exceeded Render's 512MB (changed in Step 13) |
 | Vector DB | ChromaDB (persistent) | Free, zero infrastructure, good enough for production |
-| LLM | Groq API (Llama 3.3 70B) | Free tier is genuinely $0 — no finite credits to track or exhaust. RAG layer is provider-agnostic, so this was a clean swap from the original Anthropic plan. |
+| LLM | Groq API (openai/gpt-oss-120b; replaced Llama 3.3 70B, retired by Groq in Aug 2026) | Free tier is genuinely $0 — no finite credits to track or exhaust. RAG layer is provider-agnostic, so this was a clean swap from the original Anthropic plan. |
 | Cache | In-memory Python dict with cosine similarity | Architecturally equivalent to Redis, zero cost |
 | Frontend framework | Next.js 14 (App Router) + TypeScript | Industry standard, SSR, great DX |
 | Styling | Tailwind CSS | Fastest way to build clean UI |
@@ -133,7 +133,7 @@ Track progress here. Mark each step as the student approves it.
 | 10 | Skill Detail Panel | ✅ DONE | frontend/src/components/SkillDetail.tsx |
 | 11 | Chat Interface | ✅ DONE | frontend/src/components/Chat.tsx |
 | 12 | Pages & Routing | ✅ DONE | frontend/src/app/ pages, SkillPage.tsx, SkillDetailContent.tsx, LoadStatus.tsx, lib/useSkills.ts |
-| 13 | Backend Deployment (Render) | ⬜ TODO | render.yaml, Procfile |
+| 13 | Backend Deployment (Render) | ⬜ TODO | render.yaml, requirements-dev.txt, backend/rag.py (ONNX) |
 | 14 | Frontend Deployment (Vercel) | ⬜ TODO | vercel.json, env vars |
 | 15 | README + Portfolio Polish | ⬜ TODO | README.md with architecture diagram |
 
@@ -153,7 +153,7 @@ FastAPI Backend (on Render)
     │       ├── 1. Check SimilarityCache (cosine sim > 0.92 = cache hit)
     │       │         └── Return cached response immediately
     │       │
-    │       ├── 2. Embed query → sentence-transformers
+    │       ├── 2. Embed query → MiniLM (ONNX Runtime)
     │       │
     │       ├── 3. Vector search → ChromaDB → top-4 skill docs
     │       │
@@ -237,9 +237,9 @@ Claude Code will read this file, know exactly where we are, and follow the workf
 
 ### Render (Backend)
 - Free tier spins down after 15min inactivity (cold start ~30s — acceptable)
-- 512MB RAM — sentence-transformers model fits (all-MiniLM-L6-v2 is ~90MB)
-- Persistent disk not available on free tier → ChromaDB re-indexes on startup
-  - This is acceptable: 50 skills index in <2 seconds
+- 512MB RAM — run all-MiniLM-L6-v2 on ONNX Runtime; sentence-transformers + PyTorch measured ~540MB
+- Persistent disk not available on free tier → the model and ChromaDB index are
+  built by render.yaml's buildCommand, so a waking server loads them ready-made
 - Add a /health endpoint for Render's health checks
 
 ### Vercel (Frontend)
@@ -258,9 +258,12 @@ Be ready to explain:
 - Why ChromaDB instead of Pinecone?
   → "ChromaDB is free and runs in-process, sufficient for our scale. Pinecone adds
      cloud persistence but costs money and adds network latency."
-- Why sentence-transformers instead of OpenAI embeddings?
-  → "sentence-transformers runs locally — zero cost, zero API dependency, same quality
-     for semantic similarity on short texts."
+- Why a local MiniLM model instead of OpenAI embeddings?
+  → "It runs locally — zero cost, zero API dependency, good quality for semantic
+     similarity on short texts."
+- Why ONNX Runtime instead of sentence-transformers?
+  → "I measured ~540MB with PyTorch, over Render's 512MB limit. ONNX Runtime runs the
+     same model with matching embeddings in less than half the memory."
 - Why in-memory cache instead of Redis?
   → "Architecturally identical concept: similarity-threshold key-value store. Redis adds
      persistence across restarts and distributed access — overkill for a single-server

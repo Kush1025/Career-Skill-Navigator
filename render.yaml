@@ -1,0 +1,26 @@
+# Render Blueprint: describes the backend service as code, so the deployment
+# is versioned and repeatable.
+# ALTERNATIVE: fill in the same settings by hand in Render's dashboard. Quicker
+# once, but nothing records what was configured.
+services:
+  - type: web
+    name: career-skill-navigator-api
+    runtime: python
+    plan: free # $0. Sleeps after 15 min idle.
+    branch: master
+    rootDir: backend
+    # WHY `import rag` in the build: importing it downloads the embedding model
+    # and builds the Chroma index. Both are saved in backend/, so a waking
+    # server loads them instead of redoing the work on a slow free CPU.
+    buildCommand: pip install -r requirements.txt && python -c "import rag"
+    # WHY 0.0.0.0 and $PORT: Render routes traffic to the port it assigns;
+    # uvicorn's default of 127.0.0.1:8000 isn't reachable from outside.
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.2
+      # WHY sync: false: Render asks for the value in its dashboard, so the
+      # secret never lives in git.
+      - key: GROQ_API_KEY
+        sync: false

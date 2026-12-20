@@ -1,6 +1,6 @@
 # backend/tests/test_rag.py
 #
-# Uses the real sentence-transformers model and ChromaDB index — both run
+# Uses the real all-MiniLM-L6-v2 model and ChromaDB index — both run
 # locally at zero cost, so there's no reason to mock them. Mocking would
 # hide actual retrieval regressions.
 

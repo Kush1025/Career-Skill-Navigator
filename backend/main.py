@@ -39,7 +39,12 @@ app.add_middleware(
 )
 
 _groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
-_GROQ_MODEL = "llama-3.3-70b-versatile"
+# WHY gpt-oss-120b: Groq shut down our original model (llama-3.3-70b-versatile)
+# in August 2026 and recommends this one. Hosted models do get retired, and the
+# test suite can't notice because it mocks Groq: if /chat starts returning 500s,
+# check https://console.groq.com/docs/deprecations first.
+# ALTERNATIVE: qwen/qwen3.8-27b, which answered faster with similar quality.
+_GROQ_MODEL = "openai/gpt-oss-120b"
 
 _SKILLS_BY_ID: dict[str, Skill] = {skill["id"]: skill for skill in SKILLS}
 

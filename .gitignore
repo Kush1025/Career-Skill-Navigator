@@ -8,6 +8,9 @@ backend/.pytest_cache/
 # ChromaDB persistent data (re-indexed on startup, not committed)
 backend/chroma_data/
 
+# Embedding model (downloaded on first run, not committed)
+backend/models/
+
 # Node / Next.js
 frontend/node_modules/
 frontend/.next/

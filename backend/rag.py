@@ -15,7 +15,7 @@ from pathlib import Path
 
 import chromadb
 from chromadb.api.models.Collection import Collection
-from sentence_transformers import SentenceTransformer
+from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 
 from knowledge_base import SKILLS, Skill
 
@@ -27,19 +27,64 @@ from knowledge_base import SKILLS, Skill
 _CHROMA_DIR = Path(__file__).parent / "chroma_data"
 _COLLECTION_NAME = "skills"
 
+# WHY keep the model inside the project instead of Chroma's default
+# (~/.cache): render.yaml downloads it during the build, and Render only
+# carries the project directory over from the build to the running server.
+# ALTERNATIVE: the default path. Works locally, but Render would re-download
+# ~80MB on every cold start.
+_MODEL_DIR = Path(__file__).parent / "models" / "all-MiniLM-L6-v2"
+
 # WHY store a content hash in the collection's metadata: see
 # _get_or_build_collection below. Counting rows can't detect that a skill's
 # *text* changed, so we keep a fingerprint of the indexed content alongside it.
 _FINGERPRINT_KEY = "content_fingerprint"
 
 # WHY module-level singletons instead of re-creating per call: loading the
-# embedding model (~90MB) and opening the Chroma client are both slow-ish
+# embedding model (~80MB) and opening the Chroma client are both slow-ish
 # one-time costs. Every function below reuses these instead of re-paying it.
 # ALTERNATIVE: wrap these in a class instantiated once in main.py — more
 # "proper" OOP, but for a single-process script this is the same effect with
 # less ceremony.
-_embedder = SentenceTransformer("all-MiniLM-L6-v2")
 _client = chromadb.PersistentClient(path=str(_CHROMA_DIR))
+
+
+def _load_embedder() -> ONNXMiniLM_L6_V2:
+    """Load all-MiniLM-L6-v2 on ONNX Runtime, downloading it on first use.
+
+    WHY ONNX Runtime instead of sentence-transformers: that library runs on
+    PyTorch, and the backend measured ~540MB with it, over Render's 512MB
+    free-tier limit. ONNX Runtime only runs models (no training), so it is
+    far smaller. The weights are the same, so the embeddings are too.
+    ALTERNATIVE: a hosted embedding API. Even lighter, but adds a network
+    call, another API key and rate limits.
+    """
+    embedder = ONNXMiniLM_L6_V2(preferred_providers=["CPUExecutionProvider"])
+    embedder.DOWNLOAD_PATH = _MODEL_DIR
+
+    # The first call downloads the model if needed and loads it, so the first
+    # user request doesn't pay for that.
+    embedder(["warm up"])
+
+    # WHY turn padding off: Chroma pads every text to 256 tokens so that texts
+    # in a batch have equal length. We embed one text at a time, so padding is
+    # pure waste: a 6-word question would cost as much as a full page.
+    embedder.tokenizer.no_padding()
+    return embedder
+
+
+_embedder = _load_embedder()
+
+
+def _embed_texts(texts: list[str]) -> list[list[float]]:
+    """Embed texts one at a time.
+
+    WHY not one big batch: memory grows with batch size. Batches of 32 used
+    ~505MB in testing, one at a time ~236MB. Unpadded texts also have
+    different lengths, so they can't be stacked into one batch.
+    ALTERNATIVE: batching is faster on a GPU or with thousands of texts; we
+    have 59, and they're embedded at deploy time.
+    """
+    return [_embedder([text])[0].tolist() for text in texts]
 
 
 def _skill_to_text(skill: Skill) -> str:
@@ -153,7 +198,7 @@ def _get_or_build_collection() -> Collection:
             name=_COLLECTION_NAME, metadata={_FINGERPRINT_KEY: fingerprint}
         )
 
-    embeddings = _embedder.encode(documents).tolist()
+    embeddings = _embed_texts(documents)
     ids = [skill["id"] for skill in SKILLS]
 
     collection.add(ids=ids, embeddings=embeddings, documents=documents)
@@ -172,10 +217,10 @@ def embed(text: str) -> list[float]:
     directly: keeps rag.py's internal singleton private, and gives Step 4's
     cache the exact same embedding space search() uses, so a "similar query"
     means the same thing in both places.
-    ALTERNATIVE: cache.py loads its own SentenceTransformer instance — wastes
-    ~90MB of RAM loading the same model twice for no benefit.
+    ALTERNATIVE: cache.py loads its own copy of the model — wastes
+    ~80MB of RAM loading the same model twice for no benefit.
     """
-    return _embedder.encode([text])[0].tolist()
+    return _embed_texts([text])[0]
 
 
 def search(query: str, top_k: int = 4) -> list[Skill]:
@@ -187,7 +232,7 @@ def search(query: str, top_k: int = 4) -> list[Skill]:
     ALTERNATIVE: return Chroma's raw QueryResult — leaks a third-party
     library's data shape into the rest of the app for no benefit.
     """
-    query_embedding = _embedder.encode([query]).tolist()
+    query_embedding = _embed_texts([query])
     results = _collection.query(query_embeddings=query_embedding, n_results=top_k)
     matched_ids = results["ids"][0]
     return [_SKILLS_BY_ID[skill_id] for skill_id in matched_ids]

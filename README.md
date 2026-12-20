@@ -9,17 +9,17 @@ software engineering learning paths, grounded in a curated knowledge base of
 🚧 In development. The backend is complete and tested; the frontend is next.
 
 - ✅ Knowledge base — 59 curated software engineering skills
-- ✅ RAG engine — ChromaDB vector index over sentence-transformers embeddings
+- ✅ RAG engine — ChromaDB vector index over all-MiniLM-L6-v2 embeddings
 - ✅ Semantic response cache — cosine-similarity lookup in front of the LLM
 - ✅ FastAPI API — `/health`, `/skills`, `/skills/{id}`, `/search`, `/chat`
-- ✅ Test suite — 32 pytest tests, LLM calls mocked
+- ✅ Test suite — 36 pytest tests, LLM calls mocked
 - ⬜ Next.js frontend
 - ⬜ Deployment (Render + Vercel)
 
 ## Tech Stack
 
-- **Backend:** FastAPI (Python) + ChromaDB + sentence-transformers (all-MiniLM-L6-v2)
-- **LLM:** Llama 3.3 70B via the Groq API
+- **Backend:** FastAPI (Python) + ChromaDB + all-MiniLM-L6-v2 embeddings (ONNX Runtime)
+- **LLM:** gpt-oss-120b via the Groq API
 - **Frontend:** Next.js 14 (App Router) + TypeScript + Tailwind CSS
 - **Deploy:** Render (backend) + Vercel (frontend), both free tier
 
@@ -44,7 +44,7 @@ store is in-process, and the cache is in-memory.
 cd backend
 python -m venv venv
 venv/Scripts/activate          # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 cp .env.example .env           # then add your free Groq API key
 
