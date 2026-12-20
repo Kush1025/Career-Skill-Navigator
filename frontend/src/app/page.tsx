@@ -1,26 +1,26 @@
-// Home page (route: "/"). For now it renders the skill explorer (grid +
-// detail panel). Step 12 (Pages & Routing) builds the final layout with chat.
+// Home page (route: "/"): a short intro, then the skill explorer (grid,
+// advisor chat, and detail panel). The site header comes from layout.tsx.
 
 import { SkillExplorer } from "@/components/SkillExplorer";
 
 export default function HomePage() {
-  // WHY this page stays a Server Component even though SkillExplorer is a client
-  // component: Server Components may render client components. Only
-  // SkillExplorer's code ships to the browser; this static header doesn't.
+  // WHY this page stays a Server Component even though SkillExplorer is a
+  // client component: Server Components may render client components. Only
+  // SkillExplorer's code ships to the browser; this static intro doesn't.
   // ALTERNATIVE: "use client" on the whole page. It works, but sends
   // JavaScript for markup that never changes.
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 sm:px-8">
-      <header className="mb-8">
+    <>
+      <section className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-          Career Skill Navigator
+          Plan your software engineering learning path
         </h1>
         <p className="mt-2 max-w-2xl text-gray-600">
-          Explore software engineering skills, what they lead to, and how long
-          they take to learn.
+          Browse 50+ skills with honest time estimates and prerequisites, or ask
+          the AI advisor. Its answers are grounded in this knowledge base.
         </p>
-      </header>
+      </section>
       <SkillExplorer />
-    </main>
+    </>
   );
 }

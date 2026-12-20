@@ -75,9 +75,10 @@ export function SkillGrid({ skills, onSelectSkill, selectedSkillId = null }: Ski
       {visibleSkills.length === 0 ? (
         <p className="py-16 text-center text-gray-500">No skills in this category.</p>
       ) : (
-        // WHY CSS grid with breakpoints: 1 column on phones, 2 on tablets, 3
-        // on desktops. Pure CSS, no JS resize listeners.
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        // WHY CSS grid with breakpoints: 1 column on phones, 2 from tablets
+        // up. Capped at 2 because on desktop the grid shares the row with
+        // the chat column, and 3 cards would be too cramped to read.
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {visibleSkills.map((skill) => (
             // WHY key={skill.id}: stable unique IDs let React reuse DOM nodes
             // when the filter changes. Array index keys would mismatch.

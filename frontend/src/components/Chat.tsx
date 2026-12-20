@@ -161,7 +161,10 @@ export function Chat({ skillsById, onSelectSkill }: ChatProps) {
         ref={scrollRef}
         role="log"
         aria-live="polite"
-        className="flex max-h-[28rem] min-h-[12rem] flex-col gap-4 overflow-y-auto px-5 py-4"
+        // WHY min(28rem, 55vh): the chat is sticky on desktop, so it must fit
+        // inside short laptop screens as well as tall monitors.
+        className="flex max-h-[min(28rem,55vh)] min-h-[12rem] flex-col gap-4 overflow-y-auto
+          px-5 py-4"
       >
         {messages.length === 0 && (
           <div className="flex flex-col gap-2">

@@ -4,6 +4,7 @@
 
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Link from "next/link";
 import "./globals.css";
 
 // WHY: next/font/local self-hosts the Geist font files bundled by the scaffold.
@@ -43,9 +44,32 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-gray-50
+          font-sans antialiased`}
       >
-        {children}
+        {/* WHY the header lives in the layout: layouts persist across
+            navigations, so it renders on every page and isn't re-mounted
+            when moving between / and /skills/[id].
+            WHY next/link for the "#" links too: from a skill page they cross
+            routes, where a plain <a> would reload the whole app.
+            SkillExplorer finishes the scroll once its data has loaded. */}
+        <header className="border-b border-gray-200 bg-white">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+            <Link href="/" className="text-lg font-bold tracking-tight text-gray-900">
+              Career Skill Navigator
+            </Link>
+            <div className="flex gap-4 text-sm font-medium text-gray-600">
+              <Link href="/#skills" className="hover:text-indigo-600">
+                Skills
+              </Link>
+              <Link href="/#chat" className="hover:text-indigo-600">
+                Ask the advisor
+              </Link>
+            </div>
+          </nav>
+        </header>
+        {/* One shared page container, so every route gets the same width. */}
+        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-8">{children}</main>
       </body>
     </html>
   );
