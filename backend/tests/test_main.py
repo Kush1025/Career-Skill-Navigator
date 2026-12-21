@@ -23,6 +23,12 @@ def test_health(client):
     assert response.json() == {"status": "ok"}
 
 
+def test_root_points_to_docs(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json()["docs"] == "/docs"
+
+
 def test_get_all_skills(client):
     response = client.get("/skills")
     assert response.status_code == 200

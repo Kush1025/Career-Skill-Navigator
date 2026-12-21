@@ -133,7 +133,7 @@ Track progress here. Mark each step as the student approves it.
 | 10 | Skill Detail Panel | ✅ DONE | frontend/src/components/SkillDetail.tsx |
 | 11 | Chat Interface | ✅ DONE | frontend/src/components/Chat.tsx |
 | 12 | Pages & Routing | ✅ DONE | frontend/src/app/ pages, SkillPage.tsx, SkillDetailContent.tsx, LoadStatus.tsx, lib/useSkills.ts |
-| 13 | Backend Deployment (Render) | ⬜ TODO | render.yaml, requirements-dev.txt, backend/rag.py (ONNX) |
+| 13 | Backend Deployment (Render) | ✅ DONE | render.yaml, requirements-dev.txt, backend/rag.py (ONNX) |
 | 14 | Frontend Deployment (Vercel) | ⬜ TODO | vercel.json, env vars |
 | 15 | README + Portfolio Polish | ⬜ TODO | README.md with architecture diagram |
 

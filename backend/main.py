@@ -105,6 +105,20 @@ def _build_context(skills: list[Skill]) -> str:
     return "\n".join(blocks)
 
 
+# WHY: Visitors who open the bare backend URL (e.g. from a resume link) would
+# otherwise get FastAPI's default 404. This points them to the interactive docs.
+# ALTERNATIVE: RedirectResponse("/docs"). Friendlier for humans, but a JSON
+# reply keeps "/" a plain API response, which scripts and uptime pingers expect.
+@app.get("/")
+def root() -> dict[str, str]:
+    """Describe the API and point visitors to the docs."""
+    return {
+        "name": "Career Skill Navigator API",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
