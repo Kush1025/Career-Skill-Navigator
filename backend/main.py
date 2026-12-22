@@ -26,14 +26,35 @@ load_dotenv(Path(__file__).parent / ".env")
 
 app = FastAPI(title="Career Skill Navigator API")
 
-# WHY allow all origins for now: the frontend's exact Vercel URL isn't known
-# yet (Step 14). Locking this down to a specific origin is a one-line change
-# once that URL exists — tracked, not forgotten.
-# ALTERNATIVE: hardcode localhost:3000 now — would break the deployed
-# frontend until someone remembers to update it.
+# WHY an allow-list instead of "*": with "*", any website could make its
+# visitors' browsers call /chat and burn through our Groq free-tier quota.
+# Only the deployed frontend (and local dev) should be able to.
+# WHY read it from an env var: the Vercel URL is deployment config, not code.
+# Changing domains means editing one value on Render, with no commit.
+# ALTERNATIVE: hardcode the Vercel URL. Works, but every domain change becomes
+# a code change plus a redeploy.
+# NOTE: CORS is enforced by browsers only. curl or a script can still call the
+# API directly; it stops other *websites* from using it, not determined users.
+DEFAULT_ALLOWED_ORIGINS = "http://localhost:3000"
+
+
+def _parse_origins(raw: str) -> list[str]:
+    """Split a comma-separated origin list, dropping blanks and trailing slashes.
+
+    WHY strip "/": a browser sends `Origin: https://x.vercel.app` with no
+    trailing slash, and CORS compares exactly, so a value pasted from the
+    address bar (`https://x.vercel.app/`) would silently never match.
+    """
+    return [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+
+
+ALLOWED_ORIGINS = _parse_origins(
+    os.environ.get("ALLOWED_ORIGINS", DEFAULT_ALLOWED_ORIGINS)
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )

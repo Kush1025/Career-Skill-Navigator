@@ -134,7 +134,7 @@ Track progress here. Mark each step as the student approves it.
 | 11 | Chat Interface | ✅ DONE | frontend/src/components/Chat.tsx |
 | 12 | Pages & Routing | ✅ DONE | frontend/src/app/ pages, SkillPage.tsx, SkillDetailContent.tsx, LoadStatus.tsx, lib/useSkills.ts |
 | 13 | Backend Deployment (Render) | ✅ DONE | render.yaml, requirements-dev.txt, backend/rag.py (ONNX) |
-| 14 | Frontend Deployment (Vercel) | ⬜ TODO | vercel.json, env vars |
+| 14 | Frontend Deployment (Vercel) | ⬜ TODO | Vercel project settings + env vars (no vercel.json: auto-detected), backend/main.py (CORS allow-list), render.yaml (ALLOWED_ORIGINS) |
 | 15 | README + Portfolio Polish | ⬜ TODO | README.md with architecture diagram |
 
 ---

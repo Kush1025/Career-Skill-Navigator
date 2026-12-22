@@ -29,6 +29,26 @@ def test_root_points_to_docs(client):
     assert response.json()["docs"] == "/docs"
 
 
+# WHY test CORS at all: a misconfigured allow-list fails silently in tests
+# that don't send an Origin header, and then breaks only in the deployed
+# browser. These pin both sides: our origin is allowed, a stranger's isn't.
+def test_cors_allows_configured_origin(client):
+    response = client.get("/health", headers={"Origin": "http://localhost:3000"})
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_cors_rejects_unknown_origin(client):
+    response = client.get("/health", headers={"Origin": "https://evil.example"})
+    # The request itself still succeeds; the browser is what blocks it, because
+    # the allow-origin header it needs is missing.
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_parse_origins_strips_blanks_and_trailing_slashes():
+    raw = " https://a.vercel.app/ , ,http://localhost:3000"
+    assert main._parse_origins(raw) == ["https://a.vercel.app", "http://localhost:3000"]
+
+
 def test_get_all_skills(client):
     response = client.get("/skills")
     assert response.status_code == 200
